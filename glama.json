@@ -1,0 +1,8 @@
+{
+  "slug": "diffmaster",
+  "name": "DiffMaster",
+  "description": "Side-by-side diff viewer for code, text, JSON, CSV.",
+  "url": "https://rumblingb.github.io/diffmaster/",
+  "pricing": {"free": "50/hour", "pro": "$9/mo"},
+  "tools": ["diff_text"]
+}

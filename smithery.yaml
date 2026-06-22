@@ -1,0 +1,8 @@
+name: diffmaster
+description: Side-by-side diff viewer MCP server — supports code, text, JSON, CSV diffs in line, word, and character modes.
+version: 1.0.0
+server:
+  command: python
+  args: ["server.py"]
+  env:
+    - PROL_AGENTPAY_DEMO=demo

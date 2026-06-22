@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DiffMaster — Side-by-Side Diff Viewer</title>
+<style>
+  :root {
+    --bg: #07080c;
+    --panel: #0e1017;
+    --border: #1c1f2b;
+    --text: #d6deeb;
+    --muted: #64748b;
+    --accent: #f59e0b;
+    --accent2: #ef4444;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    background: radial-gradient(1200px 800px at 80% -10%, rgba(245, 158, 11, 0.12), transparent 40%),
+                radial-gradient(1000px 600px at 10% 110%, rgba(239, 68, 68, 0.10), transparent 40%),
+                var(--bg);
+    color: var(--text);
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    background: rgba(7, 8, 12, 0.6);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .nav {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 18px 26px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    justify-content: space-between;
+  }
+  .brand {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-size: 18px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .cta {
+    color: #0b0c10;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+    border: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 44px 26px 80px; }
+  h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    margin: 0 0 14px;
+  }
+  p.lead { color: var(--muted); max-width: 760px; line-height: 1.6; margin: 0 0 26px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 26px;
+  }
+  .card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    transition: transform 120ms ease, border-color 200ms ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: #2f3343; }
+  .chip {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(245, 158, 11, 0.10);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    padding: 4px 8px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .card h3 { margin: 6px 0 8px; font-size: 17px; letter-spacing: -0.01em; }
+  .card p { color: var(--muted); margin: 0; font-size: 14px; line-height: 1.55; }
+  pre {
+    background: #0b0d13;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    overflow: auto;
+    color: #e6edf3;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .section { margin-top: 50px; }
+  .section h2 { font-size: 24px; letter-spacing: -0.02em; margin: 0 0 14px; }
+  .pricing {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .price {
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+  }
+  .price strong { display: block; font-size: 28px; letter-spacing: -0.02em; }
+  .price span { color: var(--muted); font-size: 13px; }
+  footer {
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+    padding: 28px 26px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">DiffMaster</div>
+      <a class="cta" href="https://github.com/Rumblingb/diffmaster" target="_blank" rel="noreferrer">View on GitHub</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Spot differences <span style="color:var(--muted)">before they become bugs.</span></h1>
+    <p class="lead">
+      DiffMaster is a lightweight MCP server for diffing code, JSON, CSV, and plain text. Switch between line, word, and character modes — or grab JSON output for automation.
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="chip">Core</div>
+        <h3>Line diff</h3>
+        <p>Classic unified diff output for files, configs, and changelogs.</p>
+      </div>
+      <div class="card">
+        <div class="chip">Power</div>
+        <h3>Word & char diff</h3>
+        <p>Granular modes for prose, templates, and compact data blobs.</p>
+      </div>
+      <div class="card">
+        <div class="chip">Automation</div>
+        <h3>JSON output</h3>
+        <p>Structured diffs ready for scripts, PRs, and review bots.</p>
+      </div>
+      <div class="card">
+        <div class="chip">Privacy</div>
+        <h3>No cloud required</h3>
+        <p>Runs locally over stdio. Your text never leaves your machine.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Quick start</h2>
+      <pre>pip install -r requirements.txt
+python server.py</pre>
+    </div>
+
+    <div class="section">
+      <h2>Pricing</h2>
+      <div class="pricing">
+        <div class="price">
+          <strong>Free</strong>
+          <span>50 calls/hour</span>
+        </div>
+        <div class="price">
+          <strong>$9<span style="font-size:16px">/mo</span></strong>
+          <span>Pro tier — unlimited</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Example call</h2>
+      <pre>{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "diff_text",
+    "arguments": {
+      "text1": "a\\nb\\nc",
+      "text2": "a\\nb\\nd",
+      "mode": "line"
+    }
+  }
+}</pre>
+    </div>
+  </main>
+
+  <footer>
+    Built by AgentPay Labs
+  </footer>
+</body>
+</html>
